@@ -181,6 +181,7 @@ export default function OrderTrackingPage() {
               <Descriptions.Item label="Total">{money(d.order.total_amount)}</Descriptions.Item>
               <Descriptions.Item label="Creado">{fmt(d.order.created_at)}</Descriptions.Item>
               <Descriptions.Item label="Asignado">{fmt(d.order.assigned_at)}</Descriptions.Item>
+              <Descriptions.Item label="Aceptado">{fmt(d.order.accepted_at)}</Descriptions.Item>
               <Descriptions.Item label="Recogido">{fmt(d.order.picked_up_at)}</Descriptions.Item>
               <Descriptions.Item label="Entregado">{fmt(d.order.delivered_at)}</Descriptions.Item>
               {d.order.notes ? <Descriptions.Item label="Notas">{d.order.notes}</Descriptions.Item> : null}

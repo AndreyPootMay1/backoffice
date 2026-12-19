@@ -54,7 +54,7 @@ export interface OrderTracking {
     id: number; folio: string; store_status: number; store_status_label: string;
     delivery_status: number; delivery_status_label: string; is_final: boolean;
     payment_method: string; delivery_fee: number; total_amount: number; notes: string;
-    created_at: string | null; schedule: OrderSchedule; assigned_at: string | null; picked_up_at: string | null;
+    created_at: string | null; schedule: OrderSchedule; assigned_at: string | null; accepted_at: string | null; picked_up_at: string | null;
     delivered_at: string | null; cancellation_reason: string;
   };
   items: { name: string; quantity: number; total: number }[];
