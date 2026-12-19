@@ -463,6 +463,16 @@ export default function DashboardPage() {
       render: (v) => (v ? dayjs(v).format('DD/MM HH:mm') : '—'),
       responsive: ['lg'],
     },
+    {
+      title: '',
+      key: 'view',
+      width: 70,
+      render: (_, r) => (
+        <Button size="small" type="link" onClick={() => navigate(`/orders/${r.buy_order_id}/tracking`)}>
+          Ver
+        </Button>
+      ),
+    },
   ];
 
   const dailyColumns: TableColumnsType<DailyRow> = [

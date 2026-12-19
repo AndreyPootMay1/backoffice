@@ -5,7 +5,7 @@ import {
 } from 'antd';
 import { EyeOutlined, EditOutlined, DeleteOutlined, UserAddOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ordersApi, BuyOrder } from '@/api/orders';
+import { ordersApi, BuyOrder, type OrderSchedule } from '@/api/orders';
 import { StatusTag } from '@/components/common/StatusTag';
 import dayjs from 'dayjs';
 import { useDrawerWidth } from '@/components/common/ResourceTable';
@@ -93,6 +93,7 @@ interface OrderTip {
 }
 
 interface OrderDetail extends BuyOrder {
+  schedule?: OrderSchedule;
   buyOrderItems?: OrderItem[];
   buyOrderPayments?: OrderPayment[];
   buyOrderAssignments?: OrderAssignment[];
@@ -332,6 +333,19 @@ export default function OrdersPage() {
                       {orderDetail.payment_total != null ? `$${Number(orderDetail.payment_total).toFixed(2)}` : '—'}
                     </Descriptions.Item>
                     <Descriptions.Item label="Método de pago">{PAYMENT_METHOD_LABELS[orderDetail.payment_method ?? ''] ?? orderDetail.payment_method ?? '—'}</Descriptions.Item>
+                    <Descriptions.Item label="Para cuándo">
+                      {orderDetail.schedule?.is_scheduled ? (
+                        <>
+                          <Tag color="orange">{orderDetail.schedule.label}</Tag>
+                          <div style={{ fontSize: 12, color: '#888' }}>
+                            Se busca repartidor desde {dayjs(orderDetail.schedule.search_opens_at).format('DD/MM/YYYY HH:mm')}
+                            {orderDetail.schedule.search_started_at
+                              ? ` · búsqueda iniciada ${dayjs(orderDetail.schedule.search_started_at).format('DD/MM/YYYY HH:mm')}`
+                              : ''}
+                          </div>
+                        </>
+                      ) : 'Lo antes posible'}
+                    </Descriptions.Item>
                     <Descriptions.Item label="Fecha">{orderDetail.created_at ? dayjs(orderDetail.created_at).format('DD/MM/YYYY') : '—'}</Descriptions.Item>
                     {orderDetail.cancellation_reason && (
                       <Descriptions.Item label="Razón de cancelación">{orderDetail.cancellation_reason}</Descriptions.Item>

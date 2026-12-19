@@ -24,6 +24,9 @@ export const ordersApi = {
   list: (params?: OrdersFilters) =>
     apiClient.get<ApiResponse<PaginatedResponse<BuyOrder>>>('/v1/buy-orders', { params }),
 
+  tracking: (id: number) =>
+    apiClient.get<ApiResponse<OrderTracking>>(`/v1/buy-orders/${id}/tracking`),
+
   view: (id: number) =>
     apiClient.get<ApiResponse<BuyOrder>>(`/v1/buy-orders/${id}`),
 
@@ -45,3 +48,31 @@ export const ordersApi = {
   deliverymenList: () =>
     apiClient.get<ApiResponse<unknown[]>>('/v1/buy-orders/deliverymen-list'),
 };
+
+export interface OrderTracking {
+  order: {
+    id: number; folio: string; store_status: number; store_status_label: string;
+    delivery_status: number; delivery_status_label: string; is_final: boolean;
+    payment_method: string; delivery_fee: number; total_amount: number; notes: string;
+    created_at: string | null; schedule: OrderSchedule; assigned_at: string | null; picked_up_at: string | null;
+    delivered_at: string | null; cancellation_reason: string;
+  };
+  items: { name: string; quantity: number; total: number }[];
+  store: { name: string; address: string; phone: string; lat: number | null; lng: number | null } | null;
+  customer: { name: string; phone: string; address: string; notes: string; lat: number | null; lng: number | null };
+  deliveryman: {
+    id: number; name: string; phone: string; connection_status: number; vehicle: string | null;
+    lat: number | null; lng: number | null; recorded_at: string | null;
+    trail: { lat: number; lng: number; at: string }[];
+  } | null;
+  history: { status: number; type: string; description: string; at: string }[];
+  generated_at: string;
+}
+
+export interface OrderSchedule {
+  is_scheduled: boolean;
+  scheduled_for: string | null;
+  search_opens_at: string | null;
+  search_started_at: string | null;
+  label: string;
+}

@@ -4,6 +4,7 @@ import AppLayout from '@/components/layout/AppLayout';
 import LoginPage from '@/pages/Login';
 import DashboardPage from '@/pages/Dashboard';
 import OrdersPage from '@/pages/Orders';
+import OrderTrackingPage from '@/pages/OrderTracking';
 import CustomersPage from '@/pages/Customers';
 import DeliverymenPage from '@/pages/Deliverymen';
 import SubsidiariesPage from '@/pages/Subsidiaries';
@@ -54,6 +55,7 @@ export default function App() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="orders" element={<OrdersPage />} />
+        <Route path="orders/:id/tracking" element={<OrderTrackingPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="deliverymen" element={<DeliverymenPage />} />
         <Route path="subsidiaries" element={<SubsidiariesPage />} />
