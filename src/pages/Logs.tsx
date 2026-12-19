@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Card, Tabs, Table, Tag, Button, Space, App, Select, Popconfirm, Statistic, Row, Col, Tooltip, Modal, Descriptions } from 'antd';
+import type { Dayjs } from 'dayjs';
+import { Card, Tabs, Table, Tag, Button, Space, App, Select, Popconfirm, Statistic, Row, Col, Tooltip, Modal, Descriptions, Input, DatePicker } from 'antd';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DeleteOutlined, ReloadOutlined, EyeOutlined } from '@ant-design/icons';
 import { logsApi } from '@/api/resources';
@@ -43,8 +44,13 @@ function LogsTab({ app }: { app: string; }) {
   const [page, setPage] = useState(1);
   const [levelFilter, setLevelFilter] = useState<string[]>([]);
   const [viewEntry, setViewEntry] = useState<LogEntry | null>(null);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
+  const [range, setRange] = useState<[Dayjs | null, Dayjs | null] | null>(null);
 
-  const queryKey = ['logs', app, page, levelFilter];
+  const from = range?.[0]?.format('YYYY-MM-DD HH:mm:ss');
+  const to = range?.[1]?.format('YYYY-MM-DD HH:mm:ss');
+  const queryKey = ['logs', app, page, levelFilter, search, category, from, to];
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey,
@@ -52,6 +58,10 @@ function LogsTab({ app }: { app: string; }) {
       page,
       'per-page': PAGE_SIZE,
       levels: levelFilter.length ? levelFilter : undefined,
+      q: search || undefined,
+      category: category || undefined,
+      from,
+      to,
     }),
   });
 
@@ -69,6 +79,7 @@ function LogsTab({ app }: { app: string; }) {
   const counts = (payload?.counts ?? {}) as Record<string, number>;
   const total = (payload?.total ?? 0) as number;
   const fileSizeHuman = (payload?.fileSizeHuman ?? '0 B') as string;
+  const categories = (payload?.categories ?? []) as { name: string; count: number }[];
 
   const viewBody = viewEntry ? parseBodyParts(viewEntry.body) : null;
 
@@ -169,7 +180,7 @@ function LogsTab({ app }: { app: string; }) {
         </Col>
       </Row>
 
-      <Space style={{ marginBottom: 12 }}>
+      <Space wrap style={{ marginBottom: 12 }}>
         <Select
           mode="multiple"
           placeholder="Filtrar por nivel"
@@ -186,6 +197,35 @@ function LogsTab({ app }: { app: string; }) {
             { value: 'profile', label: 'Profile' },
           ]}
         />
+        <Input.Search
+          placeholder="Buscar en el mensaje (p. ej. FCM, token, SQLSTATE)"
+          size="small"
+          allowClear
+          style={{ width: 300 }}
+          onSearch={(v) => { setSearch(v.trim()); setPage(1); }}
+        />
+        <Select
+          showSearch
+          allowClear
+          placeholder="Categoría"
+          size="small"
+          style={{ minWidth: 240 }}
+          value={category || undefined}
+          onChange={(v) => { setCategory(v ?? ''); setPage(1); }}
+          options={categories.map((c) => ({ value: c.name, label: `${c.name} (${c.count})` }))}
+        />
+        <DatePicker.RangePicker
+          showTime
+          size="small"
+          value={range as [Dayjs, Dayjs] | null}
+          onChange={(v) => { setRange(v as [Dayjs | null, Dayjs | null] | null); setPage(1); }}
+        />
+        <Button
+          size="small"
+          onClick={() => { setSearch('FCM'); setPage(1); }}
+        >
+          Errores de FCM
+        </Button>
         <Button
           icon={<ReloadOutlined />}
           size="small"
@@ -208,7 +248,7 @@ function LogsTab({ app }: { app: string; }) {
         <Table
           dataSource={entries}
           columns={columns}
-          rowKey={(r) => `${r.timestamp}-${r.level}-${Math.random()}`}
+          rowKey={(r) => `${r.timestamp}-${r.level}-${r.category}-${r.body.length}-${r.body.slice(0, 24)}`}
           loading={isLoading || isFetching}
           size="small"
           scroll={{ x: 'max-content' }}
