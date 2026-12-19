@@ -107,7 +107,7 @@ type LatestAssignmentRow = {
   deliveryman_auth_id: number;
   assignment_status: number;
   created_at: string;
-  buyOrder?: { buy_order_folio?: string } | null;
+  buyOrder?: { buy_order_folio?: string; order_deliveryman_status?: number; order_store_status?: number } | null;
   deliverymanAuth?: { username?: string; email?: string } | null;
   deliverymanProfile?: { full_name?: string } | null;
 };
@@ -450,11 +450,27 @@ export default function DashboardPage() {
       ellipsis: true,
     },
     {
-      title: 'Estado',
+      // Estado real del pedido; la asignación solo dice si la oferta se aceptó.
+      title: 'Estado del pedido',
+      key: 'order_status',
+      render: (_, r) => {
+        const store = r.buyOrder?.order_store_status;
+        const delivery = r.buyOrder?.order_deliveryman_status;
+        // Si la tienda lo canceló antes de que el reparto terminara, manda ese estado.
+        if ((store === 6 || store === 7) && (delivery == null || delivery < 8)) {
+          return <StatusTag map={STORE_STATUS} value={store} />;
+        }
+        return delivery ? <StatusTag map={DELIVERY_STATUS} value={delivery} /> : '—';
+      },
+      width: 150,
+    },
+    {
+      title: 'Oferta',
       dataIndex: 'assignment_status',
       key: 'status',
       render: (v: number) => <StatusTag map={ASSIGNMENT_STATUS} value={v} />,
       width: 110,
+      responsive: ['lg'],
     },
     {
       title: 'Fecha',
