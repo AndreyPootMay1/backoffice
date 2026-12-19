@@ -63,8 +63,8 @@ export default function OrderTrackingPage() {
 
   const mapEl = useRef<HTMLDivElement | null>(null);
   const map = useRef<L.Map | null>(null);
-  const layers = useRef<{ markers: Record<string, L.Marker>; trail: L.Polyline | null; fitted: boolean }>({
-    markers: {}, trail: null, fitted: false,
+  const layers = useRef<{ markers: Record<string, L.Marker>; trail: L.Polyline | null; dots: L.CircleMarker[]; fitted: boolean }>({
+    markers: {}, trail: null, dots: [], fitted: false,
   });
 
   // El mapa se crea una vez que hay datos (el contenedor ya está en el DOM).
@@ -80,7 +80,7 @@ export default function OrderTrackingPage() {
   useEffect(() => () => {
     map.current?.remove();
     map.current = null;
-    layers.current = { markers: {}, trail: null, fitted: false };
+    layers.current = { markers: {}, trail: null, dots: [], fitted: false };
   }, []);
 
   // Marcadores: tienda, cliente y repartidor; recorrido del repartidor.
@@ -105,7 +105,16 @@ export default function OrderTrackingPage() {
     place('deliveryman', data.deliveryman?.lat, data.deliveryman?.lng, '#10b981', `Repartidor: ${data.deliveryman?.name ?? ''}`);
 
     if (l.trail) { m.removeLayer(l.trail); l.trail = null; }
+    l.dots.forEach((dot) => m.removeLayer(dot));
+    l.dots = [];
     const trail = data.deliveryman?.trail ?? [];
+    trail.forEach((t, i) => {
+      l.dots.push(
+        L.circleMarker([t.lat, t.lng], { radius: 4, color: '#047857', weight: 1, fillColor: '#34d399', fillOpacity: 0.9 })
+          .bindTooltip(`#${i + 1} · ${t.at}`)
+          .addTo(m),
+      );
+    });
     if (trail.length > 1) {
       l.trail = L.polyline(trail.map((t) => [t.lat, t.lng] as [number, number]), { color: '#10b981', weight: 3, opacity: 0.7 }).addTo(m);
     }
@@ -180,6 +189,28 @@ export default function OrderTrackingPage() {
           </Card>
         </Col>
       </Row>
+
+      <Card size="small" title={`Recorrido del repartidor (${dm?.trail.length ?? 0} puntos desde que aceptó)`}>
+        <Table
+          size="small"
+          rowKey={(r) => r.n}
+          pagination={{ pageSize: 20, hideOnSinglePage: true }}
+          locale={{ emptyText: 'Sin puntos registrados desde que aceptó el pedido.' }}
+          dataSource={(dm?.trail ?? []).map((t, i) => ({ ...t, n: i + 1 }))}
+          columns={[
+            { title: '#', dataIndex: 'n', width: 70 },
+            { title: 'Hora', dataIndex: 'at', width: 190, render: (v: string) => fmt(v) },
+            {
+              title: 'Ubicación',
+              render: (_, t) => (
+                <a href={`https://www.google.com/maps?q=${t.lat},${t.lng}`} target="_blank" rel="noopener noreferrer">
+                  {t.lat.toFixed(6)}, {t.lng.toFixed(6)}
+                </a>
+              ),
+            },
+          ]}
+        />
+      </Card>
 
       <Row gutter={[12, 12]}>
         <Col xs={24} md={12}>
