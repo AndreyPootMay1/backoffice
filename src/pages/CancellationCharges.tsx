@@ -1,6 +1,7 @@
 import { Table, Button, App, Tag, Space, Popconfirm, Select, Card, Alert } from 'antd';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useHasPermission } from '@/hooks/usePermission';
 import dayjs from 'dayjs';
 import { cancellationChargesApi, CancellationCharge, money, errorMessage } from '@/api/storeDebts';
 
@@ -20,6 +21,8 @@ const TYPE_OPTIONS = [
 const STATUS_COLORS: Record<string, string> = { pending: 'orange', charged: 'green', waived: 'default' };
 
 export default function CancellationChargesPage() {
+  // Solo oculta las acciones: el servidor exige manage_settings.
+  const canManage = useHasPermission('manage_settings');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [status, setStatus] = useState('');
@@ -147,7 +150,7 @@ export default function CancellationChargesPage() {
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

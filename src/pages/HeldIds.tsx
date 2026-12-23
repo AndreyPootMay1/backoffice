@@ -1,9 +1,12 @@
 import { Table, Button, App, Popconfirm, Card, Alert } from 'antd';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useHasPermission } from '@/hooks/usePermission';
 import dayjs from 'dayjs';
 import { heldIdsApi, HeldId, money, errorMessage } from '@/api/storeDebts';
 
 export default function HeldIdsPage() {
+  // Solo oculta las acciones: el servidor exige manage_settings.
+  const canManage = useHasPermission('manage_settings');
   const { message } = App.useApp();
   const qc = useQueryClient();
 
@@ -64,7 +67,7 @@ export default function HeldIdsPage() {
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

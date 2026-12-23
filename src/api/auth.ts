@@ -12,6 +12,9 @@ export interface AuthData {
     username: string;
     email: string;
     roles: string;
+    /** Ausentes en sesiones iniciadas antes de que el servidor los enviara. */
+    is_super_admin?: boolean;
+    permissions?: string[];
   };
 }
 

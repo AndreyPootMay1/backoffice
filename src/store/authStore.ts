@@ -6,6 +6,8 @@ interface AdminUser {
   username: string;
   email: string;
   roles: string;
+  is_super_admin?: boolean;
+  permissions?: string[];
 }
 
 interface AuthState {
