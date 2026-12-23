@@ -46,6 +46,18 @@ export default function SettingsPage() {
     onError: () => message.error('Error al cambiar modo lluvia'),
   });
 
+  const opuclickRaw = settings['opuclick_orders_to_db'];
+  const opuclickOn = Number(typeof opuclickRaw === 'object' && opuclickRaw !== null ? (opuclickRaw as { value?: unknown }).value : opuclickRaw) === 1;
+
+  const opuclickMutation = useMutation({
+    mutationFn: (enabled: boolean) => settingsApi.update({ opuclick_orders_to_db: enabled ? 1 : 0 }),
+    onSuccess: (_res, enabled) => {
+      message.success(enabled ? 'Los pedidos de OpuClick se guardan en la base de datos' : 'Los pedidos de OpuClick se envían por WhatsApp');
+      qc.invalidateQueries({ queryKey: ['settings'] });
+    },
+    onError: () => message.error('Error al cambiar el destino de los pedidos de OpuClick'),
+  });
+
   return (
     <Spin spinning={isLoading}>
       <Title level={3}>Configuración general</Title>
@@ -64,13 +76,28 @@ export default function SettingsPage() {
 
         <Divider />
 
+        <Title level={5}>Pedidos de OpuClick</Title>
+        <Text type="secondary">
+          Activado, los pedidos web se guardan en la base de datos y la tienda debe confirmarlos. Desactivado, siguen
+          enviándose por WhatsApp a la tienda.
+        </Text>
+        <div style={{ marginTop: 12 }}>
+          <Switch
+            checked={opuclickOn}
+            loading={opuclickMutation.isPending}
+            onChange={(checked) => opuclickMutation.mutate(checked)}
+          />
+        </div>
+
+        <Divider />
+
         <Title level={5}>Parámetros de plataforma</Title>
         <Form
           form={form}
           layout="vertical"
           onFinish={(values) => updateMutation.mutate(values)}
         >
-          {Object.keys(settings).map((key) => (
+          {Object.keys(settings).filter((key) => key !== 'opuclick_orders_to_db').map((key) => (
             <Form.Item key={key} label={key} name={key}>
               <Input />
             </Form.Item>
