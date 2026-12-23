@@ -10,7 +10,7 @@ import {
   BellOutlined, MenuOutlined, DollarOutlined, SwapOutlined,
   ShoppingOutlined, UsergroupAddOutlined, FileTextOutlined,
   TabletOutlined, TagsOutlined, WarningOutlined, ThunderboltOutlined,
-  CalculatorOutlined, FireOutlined,
+  CalculatorOutlined, FireOutlined, IdcardOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '@/store/authStore';
 import { authApi } from '@/api/auth';
@@ -35,6 +35,9 @@ const menuItems = [
   { key: '/deliveryman-finance', icon: <DollarOutlined />,      label: 'Finanzas Repartidores' },
   { key: '/delivery-operations', icon: <WarningOutlined />,     label: 'Incidencias de Entrega' },
   { key: '/cash-payments',   icon: <DollarOutlined />,          label: 'Pagos en Efectivo' },
+  { key: '/held-ids',        icon: <IdcardOutlined />,          label: 'Credenciales retenidas' },
+  { key: '/store-balances',  icon: <SwapOutlined />,            label: 'Adeudos tienda ↔ repartidor' },
+  { key: '/cancellation-charges', icon: <WarningOutlined />,    label: 'Cargos por cancelación' },
   {
     key: 'cash-group',
     icon: <CalculatorOutlined />,

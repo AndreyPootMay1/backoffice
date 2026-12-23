@@ -21,6 +21,9 @@ import ExchangeRatesPage from '@/pages/ExchangeRates';
 import ShoppingCartsPage from '@/pages/ShoppingCarts';
 import UsersPage from '@/pages/Users';
 import CashPaymentsPage from '@/pages/CashPayments';
+import HeldIdsPage from '@/pages/HeldIds';
+import StoreBalancesPage from '@/pages/StoreBalances';
+import CancellationChargesPage from '@/pages/CancellationCharges';
 import LogsPage from '@/pages/Logs';
 import DeliverymanDeviceTokensPage from '@/pages/DeliverymanDeviceTokens';
 import PartnerDeviceTokensPage from '@/pages/PartnerDeviceTokens';
@@ -71,6 +74,9 @@ export default function App() {
         <Route path="shopping-carts" element={<ShoppingCartsPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="cash-payments" element={<CashPaymentsPage />} />
+        <Route path="held-ids" element={<HeldIdsPage />} />
+        <Route path="store-balances" element={<StoreBalancesPage />} />
+        <Route path="cancellation-charges" element={<CancellationChargesPage />} />
         <Route path="demand" element={<DemandPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="logs" element={<LogsPage />} />
