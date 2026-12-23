@@ -6,6 +6,7 @@ import { CheckOutlined, DollarOutlined, StopOutlined, ThunderboltOutlined } from
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { deliverymanPayoutsApi, deliverymanEarningsApi } from '@/api/deliverymanFinance';
 import { deliverymenApi } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const PAYOUT_STATUS: Record<string, { label: string; color: string }> = {
   pending:    { label: 'Pendiente',   color: 'default' },
@@ -66,6 +67,8 @@ function useDeliverymanOptions() {
 }
 
 function PayoutsTab() {
+  // Solo oculta las acciones: el servidor exige manage_wallet_payments.
+  const canManage = useHasPermission('manage_wallet_payments');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [dmFilter, setDmFilter] = useState<number>();
@@ -182,37 +185,41 @@ function PayoutsTab() {
           value={statusFilter}
           onChange={setStatusFilter}
         />
-        <Popconfirm
-          title="¿Generar liquidaciones para todos los repartidores con saldo pendiente (últimos 7 días)?"
-          onConfirm={() => generateAllMutation.mutate()}
-        >
-          <Button
-            type="primary"
-            icon={<ThunderboltOutlined />}
-            loading={generateAllMutation.isPending}
-          >
-            Generar liquidaciones
-          </Button>
-        </Popconfirm>
-        {dmFilter && (
-          <Popconfirm
-            title="¿Generar liquidación para el repartidor seleccionado?"
-            onConfirm={() => generateOneMutation.mutate(dmFilter)}
-          >
-            <Button
-              icon={<ThunderboltOutlined />}
-              loading={generateOneMutation.isPending}
+        {canManage && (
+          <>
+            <Popconfirm
+              title="¿Generar liquidaciones para todos los repartidores con saldo pendiente (últimos 7 días)?"
+              onConfirm={() => generateAllMutation.mutate()}
             >
-              Generar para seleccionado
-            </Button>
-          </Popconfirm>
+              <Button
+                type="primary"
+                icon={<ThunderboltOutlined />}
+                loading={generateAllMutation.isPending}
+              >
+                Generar liquidaciones
+              </Button>
+            </Popconfirm>
+            {dmFilter && (
+              <Popconfirm
+                title="¿Generar liquidación para el repartidor seleccionado?"
+                onConfirm={() => generateOneMutation.mutate(dmFilter)}
+              >
+                <Button
+                  icon={<ThunderboltOutlined />}
+                  loading={generateOneMutation.isPending}
+                >
+                  Generar para seleccionado
+                </Button>
+              </Popconfirm>
+            )}
+          </>
         )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

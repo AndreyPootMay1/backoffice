@@ -9,6 +9,7 @@ import { deliverymenApi, deliverymanWalletPaymentsApi } from '@/api/resources';
 import { ResourceTable, useDrawerWidth } from '@/components/common/ResourceTable';
 import { StatusTag } from '@/components/common/StatusTag';
 import { ACTIVE_STATUS, CONNECTION_STATUS } from '@/constants/enums';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface Deliveryman {
   id: number;
@@ -70,6 +71,10 @@ const VERIFICATION_TAG: Record<string, { label: string; color: string }> = {
 };
 
 export default function DeliverymenPage() {
+  // Solo oculta las acciones: el servidor exige manage_deliverymen.
+  const canManage = useHasPermission('manage_deliverymen');
+  // Pago en wallet: el servidor exige manage_wallet_payments.
+  const canPayWallet = useHasPermission('manage_wallet_payments');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const drawerWidth = useDrawerWidth(520);
@@ -207,9 +212,9 @@ export default function DeliverymenPage() {
             : undefined
         }
         onView={(r) => setViewRecord(r)}
-        onInactivate={(id) => inactivateMutation.mutate(id)}
-        onReactivate={(id) => reactivateMutation.mutate(id)}
-        onDelete={(id) => deleteMutation.mutate(id)}
+        onInactivate={canManage ? (id) => inactivateMutation.mutate(id) : undefined}
+        onReactivate={canManage ? (id) => reactivateMutation.mutate(id) : undefined}
+        onDelete={canManage ? (id) => deleteMutation.mutate(id) : undefined}
         extra={
           <Space>
             <Input
@@ -311,6 +316,7 @@ export default function DeliverymenPage() {
                               <span>Documentos verificados</span>
                               <Switch
                                 checked={!!profile.documents_verified}
+                                disabled={!canManage}
                                 onChange={(checked) => flagsMutation.mutate({ id: viewRecord.id, data: { documents_verified: checked ? 1 : 0 } })}
                               />
                             </Space>
@@ -318,6 +324,7 @@ export default function DeliverymenPage() {
                               <span>Vehículo verificado</span>
                               <Switch
                                 checked={!!profile.vehicle_verified}
+                                disabled={!canManage}
                                 onChange={(checked) => flagsMutation.mutate({ id: viewRecord.id, data: { vehicle_verified: checked ? 1 : 0 } })}
                               />
                             </Space>
@@ -325,6 +332,7 @@ export default function DeliverymenPage() {
                               <span>Tiene terminal</span>
                               <Switch
                                 checked={!!profile.has_terminal}
+                                disabled={!canManage}
                                 onChange={(checked) => flagsMutation.mutate({ id: viewRecord.id, data: { has_terminal: checked ? 1 : 0 } })}
                               />
                             </Space>
@@ -332,6 +340,7 @@ export default function DeliverymenPage() {
                               <span>Tamaño de mochila</span>
                               <Select
                                 style={{ width: 170 }}
+                                disabled={!canManage}
                                 placeholder="Sin definir"
                                 value={profile.backpack_size ?? (profile.has_large_backpack ? 'large' : undefined)}
                                 onChange={(value) => flagsMutation.mutate({ id: viewRecord.id, data: { backpack_size: value } })}
@@ -346,6 +355,7 @@ export default function DeliverymenPage() {
                               <span>Mochila grande</span>
                               <Switch
                                 checked={!!profile.has_large_backpack}
+                                disabled={!canManage}
                                 onChange={(checked) => flagsMutation.mutate({ id: viewRecord.id, data: { has_large_backpack: checked ? 1 : 0 } })}
                               />
                             </Space>
@@ -369,7 +379,7 @@ export default function DeliverymenPage() {
                                   )}
                                 </Col>
                                 <Col>
-                                  <Space>
+                                  <Space style={canManage ? undefined : { display: 'none' }}>
                                     <Button size="small" icon={<CheckOutlined />} onClick={() => verifyDocMutation.mutate({ id: doc.id, status: 'approved' })} />
                                     <Button size="small" danger icon={<CloseOutlined />} onClick={() => { setRejectDoc(doc); setRejectReason(''); }} />
                                   </Space>
@@ -403,7 +413,7 @@ export default function DeliverymenPage() {
                               </Space>
                             </Col>
                             <Col>
-                              <Space>
+                              <Space style={canManage ? undefined : { display: 'none' }}>
                                 <Button size="small" icon={<CheckOutlined />} onClick={() => verifyVehicleMutation.mutate({ id: v.id, status: 'approved' })} />
                                 <Button size="small" danger icon={<CloseOutlined />} onClick={() => verifyVehicleMutation.mutate({ id: v.id, status: 'rejected' })} />
                               </Space>
@@ -419,21 +429,25 @@ export default function DeliverymenPage() {
 
             <Divider style={{ margin: '16px 0' }} />
 
-            <Button type="primary" block onClick={() => { setPaymentModal(true); paymentForm.setFieldsValue({ deliveryman_auth_id: viewRecord.id }); }}>
-              Registrar pago en wallet
-            </Button>
-
-            <Popconfirm
-              title="¿Cerrar la sesión de este repartidor?"
-              description="Invalida sus tokens y finaliza sus sesiones activas en todos sus dispositivos."
-              onConfirm={() => forceLogoutMutation.mutate(viewRecord.id)}
-              okText="Cerrar sesión"
-              cancelText="Cancelar"
-            >
-              <Button danger block loading={forceLogoutMutation.isPending} style={{ marginTop: 8 }}>
-                Cerrar sesión
+            {canPayWallet && (
+              <Button type="primary" block onClick={() => { setPaymentModal(true); paymentForm.setFieldsValue({ deliveryman_auth_id: viewRecord.id }); }}>
+                Registrar pago en wallet
               </Button>
-            </Popconfirm>
+            )}
+
+            {canManage && (
+              <Popconfirm
+                title="¿Cerrar la sesión de este repartidor?"
+                description="Invalida sus tokens y finaliza sus sesiones activas en todos sus dispositivos."
+                onConfirm={() => forceLogoutMutation.mutate(viewRecord.id)}
+                okText="Cerrar sesión"
+                cancelText="Cancelar"
+              >
+                <Button danger block loading={forceLogoutMutation.isPending} style={{ marginTop: 8 }}>
+                  Cerrar sesión
+                </Button>
+              </Popconfirm>
+            )}
           </>
         )}
       </Drawer>

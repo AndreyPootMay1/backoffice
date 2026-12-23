@@ -1,6 +1,7 @@
 import { Table, Button, App, Tag, Popconfirm, Card } from 'antd';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { shoppingCartsApi } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface CartItem {
   id: number;
@@ -15,6 +16,8 @@ interface CartItem {
 }
 
 export default function ShoppingCartsPage() {
+  // Solo oculta las acciones: el servidor exige manage_customers.
+  const canManage = useHasPermission('manage_customers');
   const { message } = App.useApp();
   const qc = useQueryClient();
 
@@ -75,7 +78,7 @@ export default function ShoppingCartsPage() {
     <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
       <Table
         dataSource={list}
-        columns={columns}
+        columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
         rowKey="id"
         loading={isLoading}
         size="small"

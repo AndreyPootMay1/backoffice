@@ -10,6 +10,7 @@ import { ResourceTable, useDrawerWidth } from '@/components/common/ResourceTable
 import { StatusTag } from '@/components/common/StatusTag';
 import { ACTIVE_STATUS } from '@/constants/enums';
 import dayjs from 'dayjs';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const { useBreakpoint } = Grid;
 const { Text } = Typography;
@@ -82,6 +83,8 @@ function ImageUploadField({
 }
 
 export default function SubsidiariesPage() {
+  // Solo oculta las acciones: el servidor exige manage_subsidiaries.
+  const canManage = useHasPermission('manage_subsidiaries');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const screens = useBreakpoint();
@@ -227,9 +230,9 @@ export default function SubsidiariesPage() {
             : undefined
         }
         onView={(r) => setViewRecord(r)}
-        onEdit={openEdit}
-        onDuplicate={openDuplicate}
-        onDelete={(id) => deleteMutation.mutate(id)}
+        onEdit={canManage ? openEdit : undefined}
+        onDuplicate={canManage ? openDuplicate : undefined}
+        onDelete={canManage ? (id) => deleteMutation.mutate(id) : undefined}
         extra={
           <Space>
             <Input

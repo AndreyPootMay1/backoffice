@@ -6,6 +6,7 @@ import {
 import { PlusOutlined, EditOutlined, UploadOutlined, PictureOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { promotionsApi, subsidiariesApi, Promotion } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface Subsidiary {
   id: number;
@@ -13,6 +14,8 @@ interface Subsidiary {
 }
 
 export default function PromotionsPage() {
+  // Solo oculta las acciones: el servidor exige manage_products.
+  const canManage = useHasPermission('manage_products');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
@@ -131,9 +134,11 @@ export default function PromotionsPage() {
   return (
     <>
       <Space style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          Nueva promoción
-        </Button>
+        {canManage && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            Nueva promoción
+          </Button>
+        )}
         <Select
           allowClear
           placeholder="Filtrar por tienda"
@@ -149,7 +154,7 @@ export default function PromotionsPage() {
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

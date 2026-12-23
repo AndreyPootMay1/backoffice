@@ -8,6 +8,7 @@ import { taxesFeesApi } from '@/api/resources';
 import {
   TAX_TYPE, TAX_DEPARTMENT, TAX_CONTRIBUTION_TYPE, TAX_CLASSIFICATION, TAX_APPLIED_ON,
 } from '@/constants/enums';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface TaxFee {
   id: number;
@@ -26,6 +27,8 @@ const enumOptions = (map: Record<number, string>) =>
   Object.entries(map).map(([value, label]) => ({ value: Number(value), label }));
 
 export default function TaxesFeesPage() {
+  // Solo oculta las acciones: el servidor exige manage_catalogs.
+  const canManage = useHasPermission('manage_catalogs');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
@@ -134,15 +137,17 @@ export default function TaxesFeesPage() {
   return (
     <>
       <Space style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          Nuevo impuesto/tarifa
-        </Button>
+        {canManage && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            Nuevo impuesto/tarifa
+          </Button>
+        )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

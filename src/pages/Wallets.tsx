@@ -4,6 +4,7 @@ import { DollarOutlined, SearchOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { walletsApi, DeliverymanWallet, SubsidiaryWallet } from '@/api/wallets';
+import { useHasPermission } from '@/hooks/usePermission';
 
 function WalletActionButtons({
   record,
@@ -12,6 +13,8 @@ function WalletActionButtons({
   record: { id: number; deliveryman_auth_id?: number; subsidiary_id?: number };
   type: 'deliveryman' | 'subsidiary';
 }) {
+  // Solo oculta las acciones: el servidor exige manage_wallets.
+  const canManage = useHasPermission('manage_wallets');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [rechargeOpen, setRechargeOpen] = useState(false);
@@ -53,12 +56,16 @@ function WalletActionButtons({
 
   return (
     <>
-      <Button size="small" onClick={() => setRechargeOpen(true)} style={{ marginRight: 4 }}>
-        Recargar
-      </Button>
-      <Button size="small" onClick={() => setAdjustOpen(true)}>
-        Ajustar
-      </Button>
+      {canManage && (
+        <>
+          <Button size="small" onClick={() => setRechargeOpen(true)} style={{ marginRight: 4 }}>
+            Recargar
+          </Button>
+          <Button size="small" onClick={() => setAdjustOpen(true)}>
+            Ajustar
+          </Button>
+        </>
+      )}
 
       <Modal title="Recarga de wallet" open={rechargeOpen} onCancel={() => setRechargeOpen(false)} footer={null}>
         <Form form={form} layout="vertical" onFinish={(v) => rechargeMutation.mutate(v)}>

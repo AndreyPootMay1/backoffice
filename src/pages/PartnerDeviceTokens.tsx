@@ -6,6 +6,7 @@ import { partnerDeviceTokensApi, partnersApi, PartnerDeviceToken } from '@/api/r
 import { ResourceTable, useDrawerWidth } from '@/components/common/ResourceTable';
 import { StatusTag } from '@/components/common/StatusTag';
 import { ACTIVE_STATUS } from '@/constants/enums';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const PLATFORM_MAP: Record<string, { label: string; color: string }> = {
   android: { label: 'Android', color: '#00c853' },
@@ -14,6 +15,8 @@ const PLATFORM_MAP: Record<string, { label: string; color: string }> = {
 };
 
 export default function PartnerDeviceTokensPage() {
+  // Solo oculta las acciones: el servidor exige manage_partners.
+  const canManage = useHasPermission('manage_partners');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const drawerWidth = useDrawerWidth(520);
@@ -112,7 +115,7 @@ export default function PartnerDeviceTokensPage() {
         dataSource={tokens}
         columns={columns}
         loading={isLoading}
-        onCreate={() => setNotifModal(true)}
+        onCreate={canManage ? () => setNotifModal(true) : undefined}
         createLabel="Enviar Notificación"
         createIcon={<NotificationOutlined />}
         pagination={
@@ -126,7 +129,7 @@ export default function PartnerDeviceTokensPage() {
             : undefined
         }
         onView={(r) => setViewRecord(r)}
-        onDelete={(id) => deleteMutation.mutate(id)}
+        onDelete={canManage ? (id) => deleteMutation.mutate(id) : undefined}
         extra={
           <Space>
             <Input

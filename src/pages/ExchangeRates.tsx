@@ -4,6 +4,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { exchangeRatesApi, currenciesApi } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface ExchangeRate {
   id: number;
@@ -18,6 +19,8 @@ interface ExchangeRate {
 }
 
 export default function ExchangeRatesPage() {
+  // Solo oculta las acciones: el servidor exige manage_catalogs.
+  const canManage = useHasPermission('manage_catalogs');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
@@ -116,15 +119,17 @@ export default function ExchangeRatesPage() {
   return (
     <>
       <Space style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-          Nueva tasa
-        </Button>
+        {canManage && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+            Nueva tasa
+          </Button>
+        )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

@@ -5,6 +5,7 @@ import {
 import { CheckOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { deliveryIssuesApi, deliveryContactLogsApi } from '@/api/deliveryOperations';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const ISSUE_TYPE: Record<string, string> = {
   customer_not_available: 'Cliente no disponible',
@@ -71,6 +72,8 @@ interface ContactLog {
 }
 
 function IssuesTab() {
+  // Solo oculta las acciones: el servidor exige manage_orders.
+  const canManage = useHasPermission('manage_orders');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>();
@@ -143,7 +146,7 @@ function IssuesTab() {
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

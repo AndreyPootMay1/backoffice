@@ -9,6 +9,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import {
   demandApi, type DemandHistoryItem, type DemandLevelRule, type DemandRule, type PeakWindow,
 } from '@/api/demand';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const { Title, Text } = Typography;
 
@@ -244,6 +245,8 @@ function PeakWindowModal({ record, open, onClose }: { record: PeakWindow | null;
 }
 
 export default function DemandPage() {
+  // Solo oculta las acciones: el servidor exige manage_settings.
+  const canManage = useHasPermission('manage_settings');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [form] = Form.useForm<{ level: string; rain_intensity: string; notes?: string }>();
@@ -322,7 +325,7 @@ export default function DemandPage() {
               message="Por ahora la asignación de pedidos aún no usa el nivel de demanda. El cambio queda registrado pero no altera el comportamiento."
             />
 
-            <Form form={form} layout="inline" onFinish={() => undefined} style={{ rowGap: 12 }}>
+            <Form form={form} layout="inline" disabled={!canManage} onFinish={() => undefined} style={{ rowGap: 12 }}>
               <Form.Item label="Nivel" name="level" rules={[{ required: true }]}>
                 <Select
                   style={{ width: 180 }}
@@ -338,17 +341,19 @@ export default function DemandPage() {
               <Form.Item label="Notas" name="notes">
                 <Input style={{ width: 260 }} maxLength={255} placeholder="Motivo (opcional)" />
               </Form.Item>
-              <Form.Item>
-                <Popconfirm
-                  title="¿Aplicar el nivel de demanda?"
-                  description="Se registrará el cambio. Por ahora la asignación aún no usa el nivel."
-                  okText="Aplicar"
-                  cancelText="Cancelar"
-                  onConfirm={() => setStateMutation.mutate(form.getFieldsValue())}
-                >
-                  <Button type="primary" loading={setStateMutation.isPending}>Aplicar</Button>
-                </Popconfirm>
-              </Form.Item>
+              {canManage && (
+                <Form.Item>
+                  <Popconfirm
+                    title="¿Aplicar el nivel de demanda?"
+                    description="Se registrará el cambio. Por ahora la asignación aún no usa el nivel."
+                    okText="Aplicar"
+                    cancelText="Cancelar"
+                    onConfirm={() => setStateMutation.mutate(form.getFieldsValue())}
+                  >
+                    <Button type="primary" loading={setStateMutation.isPending}>Aplicar</Button>
+                  </Popconfirm>
+                </Form.Item>
+              )}
             </Form>
           </>
         )}
@@ -373,15 +378,15 @@ export default function DemandPage() {
             { title: 'No cancelable', render: (_, r) => yesNo(r.rule?.non_cancellable) },
             { title: 'Cargo cancelación', render: (_, r) => r.rule?.cancellation_fee },
             { title: 'Tienda acepta', render: (_, r) => yesNo(r.rule?.store_must_accept) },
-            {
+            ...(canManage ? [{
               title: 'Acciones',
-              fixed: 'right',
-              render: (_, r) => (
+              fixed: 'right' as const,
+              render: (_: unknown, r: DemandLevelRule) => (
                 <Button size="small" icon={<EditOutlined />} disabled={!r.rule} onClick={() => setRuleRow(r)}>
                   Editar
                 </Button>
               ),
-            },
+            }] : []),
           ]}
         />
       </Card>
@@ -389,11 +394,11 @@ export default function DemandPage() {
       <Card
         title="Horas pico"
         style={{ marginBottom: 16 }}
-        extra={
+        extra={canManage ? (
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setWindowModal({ open: true, record: null })}>
             Nueva hora pico
           </Button>
-        }
+        ) : undefined}
       >
         <Table<PeakWindow>
           rowKey="id"
@@ -408,9 +413,9 @@ export default function DemandPage() {
             },
             { title: 'Inicio', render: (_, r) => r.start_time.slice(0, 5) },
             { title: 'Fin', render: (_, r) => r.end_time.slice(0, 5) },
-            {
+            ...(canManage ? [{
               title: 'Acciones',
-              render: (_, r) => (
+              render: (_: unknown, r: PeakWindow) => (
                 <Space>
                   <Button size="small" icon={<EditOutlined />} onClick={() => setWindowModal({ open: true, record: r })}>
                     Editar
@@ -425,7 +430,7 @@ export default function DemandPage() {
                   </Popconfirm>
                 </Space>
               ),
-            },
+            }] : []),
           ]}
         />
       </Card>

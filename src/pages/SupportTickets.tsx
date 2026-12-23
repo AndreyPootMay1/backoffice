@@ -10,6 +10,7 @@ import { StatusTag } from '@/components/common/StatusTag';
 import {
   TICKET_STATUS, TICKET_PRIORITY, TICKET_CATEGORY, TICKET_USER_TYPE,
 } from '@/constants/enums';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -41,6 +42,8 @@ interface Ticket {
 }
 
 export default function SupportTicketsPage() {
+  // Solo oculta las acciones: el servidor exige reply_support_tickets.
+  const canReply = useHasPermission('reply_support_tickets');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const screens = useBreakpoint();
@@ -163,6 +166,7 @@ export default function SupportTicketsPage() {
               <Descriptions.Item label="Estado">
                 <Select
                   size="small"
+                  disabled={!canReply}
                   style={{ minWidth: 150 }}
                   value={detail.status}
                   loading={statusMutation.isPending}
@@ -229,20 +233,22 @@ export default function SupportTicketsPage() {
               }}
             />
 
-            <Form form={msgForm} onFinish={(v) => sendMutation.mutate({ id: viewTicket!.id, msg: v.message })}>
-              <Form.Item name="message" rules={[{ required: true }]} style={{ marginBottom: 8 }}>
-                <Input.TextArea rows={3} placeholder="Escribe tu respuesta..." />
-              </Form.Item>
-              <Button
-                type="primary"
-                htmlType="submit"
-                icon={<SendOutlined />}
-                loading={sendMutation.isPending}
-                block
-              >
-                Enviar mensaje
-              </Button>
-            </Form>
+            {canReply && (
+              <Form form={msgForm} onFinish={(v) => sendMutation.mutate({ id: viewTicket!.id, msg: v.message })}>
+                <Form.Item name="message" rules={[{ required: true }]} style={{ marginBottom: 8 }}>
+                  <Input.TextArea rows={3} placeholder="Escribe tu respuesta..." />
+                </Form.Item>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  icon={<SendOutlined />}
+                  loading={sendMutation.isPending}
+                  block
+                >
+                  Enviar mensaje
+                </Button>
+              </Form>
+            )}
           </>
         )}
       </Drawer>

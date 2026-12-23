@@ -2,6 +2,7 @@ import { Table, Button, App, Tag, Space, Popconfirm, Select, Card } from 'antd';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { deliverymanCashPaymentsApi } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface CashPayment {
   id: number;
@@ -24,6 +25,8 @@ const STATUS_OPTIONS = [
 const STATUS_COLORS: Record<number, string> = { 1: 'orange', 2: 'green', 3: 'red' };
 
 export default function CashPaymentsPage() {
+  // Solo oculta las acciones: el servidor exige manage_cash_payments.
+  const canManage = useHasPermission('manage_cash_payments');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string | number>('');
@@ -119,7 +122,7 @@ export default function CashPaymentsPage() {
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

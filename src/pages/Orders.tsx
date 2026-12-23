@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 import { useDrawerWidth } from '@/components/common/ResourceTable';
 import { STORE_STATUS, DELIVERY_STATUS, ASSIGNMENT_STATUS } from '@/constants/enums';
 import type { TablePaginationConfig } from 'antd/es/table';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const { Title } = Typography;
 const { useBreakpoint } = Grid;
@@ -108,6 +109,8 @@ const STORE_STATUS_OPTIONS = Object.entries(STORE_STATUS).map(([v, d]) => ({
 }));
 
 export default function OrdersPage() {
+  // Solo oculta las acciones: el servidor exige manage_orders.
+  const canManage = useHasPermission('manage_orders');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const screens = useBreakpoint();
@@ -253,17 +256,21 @@ export default function OrdersPage() {
           <Tooltip title="Ver detalle">
             <Button size="small" icon={<EyeOutlined />} onClick={() => setViewOrder(record)} />
           </Tooltip>
-          <Tooltip title="Cambiar estado">
-            <Button size="small" icon={<EditOutlined />} onClick={() => setStatusDrawer(record)} />
-          </Tooltip>
-          {!isMobile && (
+          {canManage && (
+            <Tooltip title="Cambiar estado">
+              <Button size="small" icon={<EditOutlined />} onClick={() => setStatusDrawer(record)} />
+            </Tooltip>
+          )}
+          {canManage && !isMobile && (
             <Tooltip title="Asignar repartidor">
               <Button size="small" icon={<UserAddOutlined />} onClick={() => setAssignDrawer(record)} />
             </Tooltip>
           )}
-          <Popconfirm title="¿Eliminar?" onConfirm={() => deleteMutation.mutate(record.id)} okText="Sí" cancelText="No">
-            <Button size="small" danger icon={<DeleteOutlined />} />
-          </Popconfirm>
+          {canManage && (
+            <Popconfirm title="¿Eliminar?" onConfirm={() => deleteMutation.mutate(record.id)} okText="Sí" cancelText="No">
+              <Button size="small" danger icon={<DeleteOutlined />} />
+            </Popconfirm>
+          )}
         </Space>
       ),
     },
@@ -351,14 +358,14 @@ export default function OrdersPage() {
                       <Descriptions.Item label="Razón de cancelación">{orderDetail.cancellation_reason}</Descriptions.Item>
                     )}
                     {/* Recogido, en camino o con el cliente: solo soporte puede cerrarlo. */}
-                    {[3, 4, 5].includes(Number(orderDetail.order_deliveryman_status)) && (
+                    {canManage && [3, 4, 5].includes(Number(orderDetail.order_deliveryman_status)) && (
                       <Descriptions.Item label="Incidencia">
                         <Button danger block onClick={() => setFailOrder(viewOrder!.id)}>
                           Marcar entrega fallida
                         </Button>
                       </Descriptions.Item>
                     )}
-                    {isMobile && (
+                    {canManage && isMobile && (
                       <Descriptions.Item label="">
                         <Button block onClick={() => { setViewOrder(null); setAssignDrawer(viewOrder); }}>
                           Asignar repartidor

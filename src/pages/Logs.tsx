@@ -4,6 +4,7 @@ import { Card, Tabs, Table, Tag, Button, Space, App, Select, Popconfirm, Statist
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DeleteOutlined, ReloadOutlined, EyeOutlined } from '@ant-design/icons';
 import { logsApi } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const LEVEL_COLORS: Record<string, string> = {
   error: '#ff4d4f',
@@ -39,6 +40,8 @@ function parseBodyParts(body: string): { text: string; isJson: boolean; jsonPret
 const PAGE_SIZE = 50;
 
 function LogsTab({ app }: { app: string; }) {
+  // Solo oculta el botón: el servidor exige flush_logs.
+  const canFlush = useHasPermission('flush_logs');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
@@ -233,15 +236,17 @@ function LogsTab({ app }: { app: string; }) {
         >
           Recargar
         </Button>
-        <Popconfirm
-          title="¿Vaciar archivo de log?"
-          description="Esta acción no se puede deshacer."
-          onConfirm={() => flushMutation.mutate()}
-        >
-          <Button icon={<DeleteOutlined />} size="small" danger loading={flushMutation.isPending}>
-            Vaciar log
-          </Button>
-        </Popconfirm>
+        {canFlush && (
+          <Popconfirm
+            title="¿Vaciar archivo de log?"
+            description="Esta acción no se puede deshacer."
+            onConfirm={() => flushMutation.mutate()}
+          >
+            <Button icon={<DeleteOutlined />} size="small" danger loading={flushMutation.isPending}>
+              Vaciar log
+            </Button>
+          </Popconfirm>
+        )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
@@ -316,6 +321,8 @@ function queueLineTone(line: string): string {
 }
 
 function QueueLogTab() {
+  // Solo oculta el botón: el servidor exige flush_logs.
+  const canFlush = useHasPermission('flush_logs');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [tail, setTail] = useState(500);
@@ -387,15 +394,17 @@ function QueueLogTab() {
         <Button size="small" icon={<ReloadOutlined />} onClick={() => refetch()} loading={isFetching}>
           Recargar
         </Button>
-        <Popconfirm
-          title="¿Vaciar log de la cola?"
-          description="Esta acción no se puede deshacer."
-          onConfirm={() => flushMutation.mutate()}
-        >
-          <Button icon={<DeleteOutlined />} size="small" danger loading={flushMutation.isPending}>
-            Vaciar log
-          </Button>
-        </Popconfirm>
+        {canFlush && (
+          <Popconfirm
+            title="¿Vaciar log de la cola?"
+            description="Esta acción no se puede deshacer."
+            onConfirm={() => flushMutation.mutate()}
+          >
+            <Button icon={<DeleteOutlined />} size="small" danger loading={flushMutation.isPending}>
+              Vaciar log
+            </Button>
+          </Popconfirm>
+        )}
         <Tag style={{ fontSize: 11 }}>Auto-refresh cada 15s</Tag>
       </Space>
 

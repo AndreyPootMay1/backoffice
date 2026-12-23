@@ -6,6 +6,7 @@ import { partnersApi, subsidiariesApi } from '@/api/resources';
 import { ResourceTable, useDrawerWidth } from '@/components/common/ResourceTable';
 import { StatusTag } from '@/components/common/StatusTag';
 import { PARTNER_STATUS, statusTag } from '@/constants/enums';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface Partner {
   id: number;
@@ -25,6 +26,8 @@ interface Partner {
 }
 
 export default function PartnersPage() {
+  // Solo oculta las acciones: el servidor exige manage_partners.
+  const canManage = useHasPermission('manage_partners');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const drawerWidth = useDrawerWidth(520);
@@ -175,7 +178,7 @@ export default function PartnersPage() {
                 okText="Sí"
                 cancelText="No"
               >
-                <Button size="small" danger icon={<StopOutlined />} title={`Inhabilitar (${def.label})`} />
+                <Button size="small" danger disabled={!canManage} icon={<StopOutlined />} title={`Inhabilitar (${def.label})`} />
               </Popconfirm>
             ) : (
               <Popconfirm
@@ -184,7 +187,7 @@ export default function PartnersPage() {
                 okText="Sí"
                 cancelText="No"
               >
-                <Button size="small" type="primary" ghost icon={<CheckCircleOutlined />} title={`Habilitar (${def.label})`} />
+                <Button size="small" type="primary" ghost disabled={!canManage} icon={<CheckCircleOutlined />} title={`Habilitar (${def.label})`} />
               </Popconfirm>
             )}
           </Space>
@@ -213,9 +216,9 @@ export default function PartnersPage() {
             : undefined
         }
         onView={(r) => setViewRecord(r)}
-        onInactivate={(id) => inactivateMutation.mutate(id)}
-        onReactivate={(id) => reactivateMutation.mutate(id)}
-        onDelete={(id) => deleteMutation.mutate(id)}
+        onInactivate={canManage ? (id) => inactivateMutation.mutate(id) : undefined}
+        onReactivate={canManage ? (id) => reactivateMutation.mutate(id) : undefined}
+        onDelete={canManage ? (id) => deleteMutation.mutate(id) : undefined}
         extra={
           <Space>
             <Input
@@ -261,7 +264,7 @@ export default function PartnersPage() {
                     okText="Sí"
                     cancelText="No"
                   >
-                    <Button size="small" danger loading={disableMutation.isPending}>Inhabilitar</Button>
+                    <Button size="small" danger disabled={!canManage} loading={disableMutation.isPending}>Inhabilitar</Button>
                   </Popconfirm>
                 ) : (
                   <Popconfirm
@@ -270,7 +273,7 @@ export default function PartnersPage() {
                     okText="Sí"
                     cancelText="No"
                   >
-                    <Button size="small" type="primary" ghost loading={enableMutation.isPending}>Habilitar</Button>
+                    <Button size="small" type="primary" ghost disabled={!canManage} loading={enableMutation.isPending}>Habilitar</Button>
                   </Popconfirm>
                 )}
               </Space>
@@ -285,6 +288,7 @@ export default function PartnersPage() {
                 <span>Documentos verificados</span>
                 <Switch
                   checked={!!detail.documents_verified}
+                  disabled={!canManage}
                   onChange={(checked) => flagsMutation.mutate({ id: detail.id, data: { documents_verified: checked ? 1 : 0 } })}
                 />
               </Space>
@@ -292,6 +296,7 @@ export default function PartnersPage() {
                 <span>Vehículo verificado</span>
                 <Switch
                   checked={!!detail.vehicle_verified}
+                  disabled={!canManage}
                   onChange={(checked) => flagsMutation.mutate({ id: detail.id, data: { vehicle_verified: checked ? 1 : 0 } })}
                 />
               </Space>
@@ -308,6 +313,7 @@ export default function PartnersPage() {
                   <Button
                     size="small"
                     danger
+                    disabled={!canManage}
                     icon={<CloseOutlined />}
                     onClick={() => removeStoreMutation.mutate({ id: detail.id, subsidiaryId: s.id })}
                   />
@@ -316,6 +322,7 @@ export default function PartnersPage() {
 
               <Select
                 placeholder="Asignar tienda…"
+                disabled={!canManage}
                 style={{ width: '100%' }}
                 showSearch
                 optionFilterProp="label"
@@ -326,7 +333,7 @@ export default function PartnersPage() {
           </Card>
         )}
 
-        {viewRecord && (
+        {canManage && viewRecord && (
           <Popconfirm
             title="¿Cerrar la sesión de este comerciante?"
             description="Invalida sus tokens de autenticación en todos sus dispositivos."

@@ -8,6 +8,7 @@ import {
   deliverymenApi,
   subsidiariesApi,
 } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface WalletPayment {
   id: number;
@@ -28,6 +29,8 @@ const PAYMENT_METHODS = [
 ];
 
 function PaymentsTab({ type }: { type: 'deliveryman' | 'subsidiary' }) {
+  // Solo oculta las acciones: el servidor exige manage_wallet_payments.
+  const canManage = useHasPermission('manage_wallet_payments');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
@@ -104,16 +107,18 @@ function PaymentsTab({ type }: { type: 'deliveryman' | 'subsidiary' }) {
   return (
     <>
       <Space style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => {
-          const dmId = new URLSearchParams(window.location.search).get('deliveryman_auth_id');
-          const fieldName = type === 'deliveryman' ? 'deliveryman_auth_id' : 'subsidiary_id';
-          if (dmId && type === 'deliveryman') {
-            form.setFieldValue(fieldName, Number(dmId));
-          }
-          setCreateOpen(true);
-        }}>
-          Registrar pago
-        </Button>
+        {canManage && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => {
+            const dmId = new URLSearchParams(window.location.search).get('deliveryman_auth_id');
+            const fieldName = type === 'deliveryman' ? 'deliveryman_auth_id' : 'subsidiary_id';
+            if (dmId && type === 'deliveryman') {
+              form.setFieldValue(fieldName, Number(dmId));
+            }
+            setCreateOpen(true);
+          }}>
+            Registrar pago
+          </Button>
+        )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>

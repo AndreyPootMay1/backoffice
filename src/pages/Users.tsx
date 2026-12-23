@@ -3,6 +3,7 @@ import { Table, Button, Modal, Form, Input, App, Tag, Space, Popconfirm, Card } 
 import { PlusOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usersApi } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface AdminUser {
   id: number;
@@ -20,6 +21,8 @@ function formatTs(ts: number | null): string {
 }
 
 export default function UsersPage() {
+  // Solo oculta las acciones: el servidor exige manage_users.
+  const canManage = useHasPermission('manage_users');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
@@ -152,22 +155,24 @@ export default function UsersPage() {
   return (
     <>
       <Space style={{ marginBottom: 12 }}>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            form.resetFields();
-            setCreateOpen(true);
-          }}
-        >
-          Nuevo usuario
-        </Button>
+        {canManage && (
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              form.resetFields();
+              setCreateOpen(true);
+            }}
+          >
+            Nuevo usuario
+          </Button>
+        )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

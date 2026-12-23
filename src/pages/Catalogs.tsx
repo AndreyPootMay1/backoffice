@@ -5,6 +5,7 @@ import {
 import { PlusOutlined, EditOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { catalogsApi, CatalogType } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface Catalog {
   id: number;
@@ -15,6 +16,8 @@ interface Catalog {
 }
 
 export default function CatalogsPage() {
+  // Solo oculta las acciones: el servidor exige manage_catalogs.
+  const canManage = useHasPermission('manage_catalogs');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [selectedType, setSelectedType] = useState<number | undefined>(undefined);
@@ -105,15 +108,17 @@ export default function CatalogsPage() {
           showSearch
           optionFilterProp="label"
         />
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate} disabled={!selectedType}>
-          Nuevo registro
-        </Button>
+        {canManage && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate} disabled={!selectedType}>
+            Nuevo registro
+          </Button>
+        )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

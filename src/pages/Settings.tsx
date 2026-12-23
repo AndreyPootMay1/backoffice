@@ -2,10 +2,13 @@ import { useEffect } from 'react';
 import { Card, Form, Input, Button, Switch, Typography, Spin, App, Divider } from 'antd';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '@/api/resources';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const { Title, Text } = Typography;
 
 export default function SettingsPage() {
+  // Solo oculta las acciones: el servidor exige manage_settings.
+  const canManage = useHasPermission('manage_settings');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [form] = Form.useForm();
@@ -69,6 +72,7 @@ export default function SettingsPage() {
         </Text>
         <div style={{ marginTop: 12 }}>
           <Switch
+            disabled={!canManage}
             loading={rainyDayMutation.isPending}
             onChange={(checked) => rainyDayMutation.mutate(checked)}
           />
@@ -84,6 +88,7 @@ export default function SettingsPage() {
         <div style={{ marginTop: 12 }}>
           <Switch
             checked={opuclickOn}
+            disabled={!canManage}
             loading={opuclickMutation.isPending}
             onChange={(checked) => opuclickMutation.mutate(checked)}
           />
@@ -102,13 +107,15 @@ export default function SettingsPage() {
               <Input />
             </Form.Item>
           ))}
-          <Button
-            type="primary"
-            htmlType="submit"
-            loading={updateMutation.isPending}
-          >
-            Guardar cambios
-          </Button>
+          {canManage && (
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={updateMutation.isPending}
+            >
+              Guardar cambios
+            </Button>
+          )}
         </Form>
       </Card>
     </Spin>

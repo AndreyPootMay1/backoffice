@@ -7,6 +7,7 @@ import { StatusTag } from '@/components/common/StatusTag';
 import { ACTIVE_STATUS } from '@/constants/enums';
 import dayjs from 'dayjs';
 import { SearchOutlined } from '@ant-design/icons';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface Customer {
   id: number;
@@ -20,6 +21,8 @@ interface Customer {
 }
 
 export default function CustomersPage() {
+  // Solo oculta las acciones: el servidor exige manage_customers.
+  const canManage = useHasPermission('manage_customers');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const drawerWidth = useDrawerWidth(520);
@@ -133,11 +136,11 @@ export default function CustomersPage() {
             : undefined
         }
         onView={(r) => setViewRecord(r)}
-        onEdit={openEdit}
-        onDelete={(id) => deleteMutation.mutate(id)}
-        onInactivate={(id) => inactivateMutation.mutate(id)}
-        onReactivate={(id) => reactivateMutation.mutate(id)}
-        onCreate={openCreate}
+        onEdit={canManage ? openEdit : undefined}
+        onDelete={canManage ? (id) => deleteMutation.mutate(id) : undefined}
+        onInactivate={canManage ? (id) => inactivateMutation.mutate(id) : undefined}
+        onReactivate={canManage ? (id) => reactivateMutation.mutate(id) : undefined}
+        onCreate={canManage ? openCreate : undefined}
         extra={
           <Space>
             <Input
@@ -169,7 +172,7 @@ export default function CustomersPage() {
             <Descriptions.Item label="Registro">{viewRecord.created_at ? dayjs(viewRecord.created_at).format('DD/MM/YYYY') : '—'}</Descriptions.Item>
           </Descriptions>
         )}
-        {viewRecord && (
+        {canManage && viewRecord && (
           <Popconfirm
             title="¿Cerrar la sesión de este cliente?"
             description="Invalida su token de autenticación."

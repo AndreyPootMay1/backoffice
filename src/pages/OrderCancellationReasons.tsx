@@ -5,6 +5,7 @@ import {
 import { PlusOutlined, EditOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { orderCancellationReasonsApi } from '@/api/deliveryOperations';
+import { useHasPermission } from '@/hooks/usePermission';
 
 interface Reason {
   id: number;
@@ -23,6 +24,8 @@ const USER_TYPE_OPTIONS = [
 ];
 
 export default function OrderCancellationReasonsPage() {
+  // Solo oculta las acciones: el servidor exige manage_catalogs.
+  const canManage = useHasPermission('manage_catalogs');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
@@ -97,15 +100,17 @@ export default function OrderCancellationReasonsPage() {
   return (
     <>
       <Space style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          Nuevo motivo
-        </Button>
+        {canManage && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            Nuevo motivo
+          </Button>
+        )}
       </Space>
 
       <Card className="antd-card antd-card-bordered" styles={{ body: { padding: 0 } }}>
         <Table
           dataSource={list}
-          columns={columns}
+          columns={canManage ? columns : columns.filter((c) => c.key !== 'actions')}
           rowKey="id"
           loading={isLoading}
           size="small"

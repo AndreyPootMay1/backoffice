@@ -9,6 +9,7 @@ import { productsApi, productCategoriesApi, subsidiariesApi, taxesFeesApi } from
 import { ResourceTable, useDrawerWidth } from '@/components/common/ResourceTable';
 import { StatusTag } from '@/components/common/StatusTag';
 import { ACTIVE_STATUS } from '@/constants/enums';
+import { useHasPermission } from '@/hooks/usePermission';
 
 const { Text } = Typography;
 
@@ -182,6 +183,8 @@ function ProductTaxes({ productId }: { productId: number }) {
 }
 
 export default function ProductsPage() {
+  // Solo oculta las acciones: el servidor exige manage_products.
+  const canManage = useHasPermission('manage_products');
   const { message } = App.useApp();
   const qc = useQueryClient();
   const drawerWidth = useDrawerWidth(520);
@@ -391,9 +394,9 @@ export default function ProductsPage() {
               }
             : undefined
         }
-        onEdit={openEdit}
-        onDelete={(id) => deleteMutation.mutate(id)}
-        onCreate={openCreate}
+        onEdit={canManage ? openEdit : undefined}
+        onDelete={canManage ? (id) => deleteMutation.mutate(id) : undefined}
+        onCreate={canManage ? openCreate : undefined}
         extra={
           <Space wrap>
             <Select
@@ -420,11 +423,13 @@ export default function ProductsPage() {
             <Button icon={<DownloadOutlined />} size="small" onClick={handleDownloadTemplate}>
               Plantilla
             </Button>
-            <Upload showUploadList={false} accept=".xlsx,.xls,.ods,.csv" beforeUpload={handleFileChange}>
-              <Button icon={<ImportOutlined />} size="small" loading={importMutation.isPending}>
-                Importar
-              </Button>
-            </Upload>
+            {canManage && (
+              <Upload showUploadList={false} accept=".xlsx,.xls,.ods,.csv" beforeUpload={handleFileChange}>
+                <Button icon={<ImportOutlined />} size="small" loading={importMutation.isPending}>
+                  Importar
+                </Button>
+              </Upload>
+            )}
           </Space>
         }
       />
