@@ -10,7 +10,7 @@ import {
   BellOutlined, MenuOutlined, DollarOutlined, SwapOutlined,
   ShoppingOutlined, UsergroupAddOutlined, FileTextOutlined,
   TabletOutlined, TagsOutlined, WarningOutlined, ThunderboltOutlined,
-  CalculatorOutlined,
+  CalculatorOutlined, FireOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '@/store/authStore';
 import { authApi } from '@/api/auth';
@@ -62,6 +62,7 @@ const menuItems = [
   },
   { key: '/users',           icon: <UsergroupAddOutlined />,    label: 'Usuarios'        },
   { key: '/support',         icon: <CustomerServiceOutlined />, label: 'Soporte'         },
+  { key: '/demand',          icon: <FireOutlined />,            label: 'Demanda'         },
   { key: '/settings',        icon: <SettingOutlined />,         label: 'Configuración'   },
   { key: '/device-tokens',   icon: <TabletOutlined />,          label: 'Tokens de Dispositivos' },
   { key: '/partner-device-tokens', icon: <TabletOutlined />,    label: 'Tokens de Comerciantes' },

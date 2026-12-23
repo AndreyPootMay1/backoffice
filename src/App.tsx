@@ -11,6 +11,7 @@ import SubsidiariesPage from '@/pages/Subsidiaries';
 import PartnersPage from '@/pages/Partners';
 import SupportTicketsPage from '@/pages/SupportTickets';
 import SettingsPage from '@/pages/Settings';
+import DemandPage from '@/pages/Demand';
 import WalletsPage from '@/pages/Wallets';
 import ProductsPage from '@/pages/Products';
 import CashTerminalsPage from '@/pages/CashTerminals';
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="shopping-carts" element={<ShoppingCartsPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="cash-payments" element={<CashPaymentsPage />} />
+        <Route path="demand" element={<DemandPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="logs" element={<LogsPage />} />
         <Route path="device-tokens" element={<DeliverymanDeviceTokensPage />} />

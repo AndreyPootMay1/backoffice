@@ -52,6 +52,7 @@ interface DeliverymanProfile {
   vehicle_verified: number;
   has_terminal: number;
   has_large_backpack: number;
+  backpack_size?: 'small' | 'medium' | 'large' | null;
 }
 
 interface DeliverymanDetail extends Deliveryman {
@@ -325,6 +326,20 @@ export default function DeliverymenPage() {
                               <Switch
                                 checked={!!profile.has_terminal}
                                 onChange={(checked) => flagsMutation.mutate({ id: viewRecord.id, data: { has_terminal: checked ? 1 : 0 } })}
+                              />
+                            </Space>
+                            <Space style={{ justifyContent: 'space-between', width: '100%' }}>
+                              <span>Tamaño de mochila</span>
+                              <Select
+                                style={{ width: 170 }}
+                                placeholder="Sin definir"
+                                value={profile.backpack_size ?? (profile.has_large_backpack ? 'large' : undefined)}
+                                onChange={(value) => flagsMutation.mutate({ id: viewRecord.id, data: { backpack_size: value } })}
+                                options={[
+                                  { value: 'small', label: 'Pequeña (2 pedidos)' },
+                                  { value: 'medium', label: 'Mediana (3 pedidos)' },
+                                  { value: 'large', label: 'Grande (4 pedidos)' },
+                                ]}
                               />
                             </Space>
                             <Space style={{ justifyContent: 'space-between', width: '100%' }}>

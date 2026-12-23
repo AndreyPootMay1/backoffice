@@ -27,6 +27,7 @@ interface Subsidiary {
   state?: string;
   web_description?: string;
   platform_comission_percentage?: string | number;
+  priority_tier?: number | null;
   logo_url?: string | null;
   banner_url?: string | null;
   active?: number;
@@ -164,6 +165,7 @@ export default function SubsidiariesPage() {
       state: r.state,
       web_description: r.web_description,
       platform_comission_percentage: r.platform_comission_percentage,
+      priority_tier: r.priority_tier ?? undefined,
       active: r.active,
     });
   };
@@ -414,6 +416,13 @@ export default function SubsidiariesPage() {
               </Form.Item>
               <Form.Item label="Comisión plataforma (%)" name="platform_comission_percentage">
                 <InputNumber min={0} max={100} step={0.01} style={{ width: '100%' }} />
+              </Form.Item>
+              <Form.Item label="Prioridad de la tienda" name="priority_tier" extra="Define el orden de atención en alta demanda.">
+                <Select
+                  allowClear
+                  placeholder="Sin definir"
+                  options={[{ value: 1, label: 'Alta' }, { value: 2, label: 'Media' }, { value: 3, label: 'Baja' }]}
+                />
               </Form.Item>
               <Form.Item label="Activa" name="active">
                 <Select options={[{ value: 1, label: 'Sí' }, { value: 0, label: 'No' }]} />
